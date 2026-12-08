@@ -5,15 +5,17 @@ Mục đích: cho thấy Frontend (Blazor WebAssembly) và Backend (ASP.NET Core
 
 ## Chạy
 
-Yêu cầu: .NET 8 SDK. Visual Studio 2022 17.8+ (hoặc VS Code / Rider).
+Yêu cầu: .NET 8 SDK. Dùng IDE nào cũng được (Visual Studio, VS Code, Rider…).
 
 ```powershell
 git clone https://github.com/vantri206/se310-seminar-demo.git
 cd se310-seminar-demo
-dotnet run --project src/GpaDemo.Server
+.\run.ps1
 ```
 
-Mở `http://localhost:5270`. Trong Visual Studio: mở `GpaDemo.sln`, chọn `GpaDemo.Server` rồi nhấn F5.
+`run.ps1` build, chạy server và tự mở `http://localhost:5270`. Dừng bằng **Ctrl + C**. Thêm `-NoBrowser` nếu không muốn tự mở trình duyệt.
+
+Nếu Windows chặn chạy script: `powershell -ExecutionPolicy Bypass -File .\run.ps1`. Trên macOS/Linux: `dotnet run --project src/GpaDemo.Server`.
 
 ## Cấu trúc
 

@@ -10,7 +10,7 @@ Demo thao tác trực tiếp trên app và trên code, **không dùng DevTools**
 
 | Việc | Chi tiết |
 |---|---|
-| Mở solution | `GpaDemo.sln` bằng Visual Studio 2022 (17.8 trở lên, có .NET 8 SDK) |
+| Mở project | Thư mục repo bằng IDE bất kỳ (cần .NET 8 SDK), hoặc `GpaDemo.sln` bằng Visual Studio 2022 17.8+ |
 | Project khởi động | `GpaDemo.Server` (đã đặt sẵn là project đầu tiên trong solution) |
 | Mở sẵn các tab code | `GpaDemo.Shared/Course.cs`, `GpaDemo.Shared/AcademicRules.cs`, `GpaDemo.Client/Pages/Home.razor`, `GpaDemo.Server/Controllers/CoursesController.cs`, `GpaDemo.Server/GpaDemo.Server.http` |
 | Phóng to | Visual Studio: zoom code 150% (Ctrl + lăn chuột). Trình duyệt: Ctrl + `+` đến 125–150% |
@@ -20,8 +20,8 @@ Demo thao tác trực tiếp trên app và trên code, **không dùng DevTools**
 
 **Cách chạy app** (chọn một):
 
+- Terminal của IDE bất kỳ, ở thư mục gốc: `.\run.ps1` (tự build, chạy server và mở `http://localhost:5270`). Dừng bằng **Ctrl + C**.
 - Visual Studio: nhấn **F5**. Dừng bằng **Shift + F5**.
-- Terminal ở thư mục gốc: `dotnet run --project src/GpaDemo.Server`, rồi mở `http://localhost:5270`. Dừng bằng **Ctrl + C**.
 
 > Dữ liệu được lưu trong bộ nhớ của máy chủ (không dùng database). Mỗi lần khởi động lại, app trở về 5 môn mẫu.
 
@@ -80,7 +80,7 @@ Demo thao tác trực tiếp trên app và trên code, **không dùng DevTools**
    ```csharp
    public const bool COUNT_FAILED_COURSES_IN_GPA = false;
    ```
-3. Dừng app (Shift + F5) rồi chạy lại (F5). Mất khoảng 15–20 giây.
+3. Ở terminal: **Ctrl + C** rồi chạy lại `.\run.ps1` (Visual Studio: Shift + F5 rồi F5). Mất khoảng 15–20 giây.
 
 **Nói trong lúc chờ build:**
 > "Nhóm chỉ sửa hai dòng, trong một project, bằng một ngôn ngữ. Không phải mở thêm project Frontend nào để sửa lại. Vì dữ liệu demo lưu trong bộ nhớ nên khi khởi động lại, app quay về 5 môn mẫu."
