@@ -1,0 +1,34 @@
+@host = http://localhost:5270
+
+### 1. Get all courses
+GET {{host}}/api/courses
+
+### 2. GPA summary computed by the server
+GET {{host}}/api/courses/summary
+
+### 3. Hack: send 5 credits straight to the API
+POST {{host}}/api/courses
+Content-Type: application/json
+
+{
+  "code": "SE999",
+  "name": "Môn gửi thẳng lên API",
+  "semester": "HK1 2025-2026",
+  "credits": 5,
+  "score": 9.5
+}
+
+### 4. Hack: completely invalid data
+POST {{host}}/api/courses
+Content-Type: application/json
+
+{
+  "code": "abc",
+  "name": "",
+  "semester": "HK1 2025-2026",
+  "credits": 0,
+  "score": 15
+}
+
+### 5. Reset demo data
+POST {{host}}/api/courses/reset

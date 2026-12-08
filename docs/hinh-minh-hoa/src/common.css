@@ -1,0 +1,80 @@
+/* [common.css] Shared style for the slide illustrations (1920x1080, palette of the seminar slides). */
+:root {
+    --brand: #4a44bd;
+    --brand-600: #3d37a6;
+    --brand-50: #efeefc;
+    --brand-100: #dddbf8;
+    --sky: #bfe3f5;
+    --sky-50: #eaf6fc;
+    --sky-ink: #1f6f96;
+    --ink: #1c1b46;
+    --ink-2: #4b4a6b;
+    --muted: #7c7b98;
+    --line: #e4e3f1;
+    --green: #16a34a;
+    --green-50: #e7f7ee;
+    --red: #dc2626;
+    --red-50: #fdecec;
+    --amber: #d97706;
+    --amber-50: #fdf3e3;
+    --font: "Segoe UI Variable Display", "Segoe UI", Arial, sans-serif;
+    --mono: "Cascadia Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    font-family: var(--font);
+    color: var(--ink);
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+    font-variant-ligatures: none;
+}
+
+.canvas {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    padding: 60px 96px;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(900px 500px at 100% 0%, rgba(191, 227, 245, .45), transparent 70%),
+        radial-gradient(800px 500px at 0% 100%, rgba(74, 68, 189, .08), transparent 70%),
+        #ffffff;
+}
+
+.kicker {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-50);
+    padding: 8px 20px;
+    border-radius: 999px;
+}
+
+.title { font-size: 50px; font-weight: 700; letter-spacing: -.02em; margin-top: 18px; line-height: 1.15; }
+.subtitle { font-size: 26px; color: var(--ink-2); margin-top: 10px; line-height: 1.4; }
+
+code, .mono { font-family: var(--mono); font-variant-ligatures: none; }
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: var(--brand-50);
+    color: var(--brand-600);
+}
+
+.icon { flex-shrink: 0; }

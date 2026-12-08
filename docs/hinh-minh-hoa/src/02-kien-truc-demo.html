@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Kiến trúc demo</title>
+    <link rel="stylesheet" href="common.css" />
+    <style>
+        /* [02-kien-truc-demo] Architecture of the demo solution: one Shared project used by two sides. */
+        .stage {
+            flex: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 560px minmax(0, 1fr);
+            grid-template-rows: auto 1fr;
+            column-gap: 56px;
+            margin-top: 40px;
+        }
+
+        .zone-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .zone-label .pill {
+            font-size: 18px;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 999px;
+        }
+
+        .zone {
+            border-radius: 28px;
+            padding: 34px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            border: 2px solid var(--line);
+            background: #fff;
+            box-shadow: 0 20px 48px rgba(28, 27, 70, .08);
+        }
+
+        .zone-client { border-color: #cfccf6; }
+        .zone-server { border-color: #b9def0; }
+
+        .proj-head { display: flex; align-items: center; gap: 16px; }
+
+        .proj-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .proj-name { font-family: var(--mono); font-size: 28px; font-weight: 700; }
+        .proj-type { font-size: 20px; color: var(--muted); }
+
+        .item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: #f7f7fc;
+            border: 1px solid var(--line);
+            font-size: 22px;
+        }
+
+        .item code { font-size: 19px; color: var(--brand-600); }
+        .item .tick { color: var(--green); }
+
+        .shared {
+            grid-row: 2;
+            grid-column: 2;
+            align-self: center;
+            margin-top: 56px;
+            border-radius: 32px;
+            padding: 38px;
+            color: #fff;
+            background: linear-gradient(150deg, #6c66e0 0%, var(--brand) 45%, var(--ink) 100%);
+            box-shadow: 0 30px 60px rgba(74, 68, 189, .35);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .shared .proj-name { color: #fff; }
+        .shared .proj-type { color: rgba(255, 255, 255, .75); }
+
+        .shared-file {
+            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 16px;
+            padding: 14px 18px;
+        }
+
+        .shared-file .fname { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+        .shared-file .fdesc { font-size: 19px; color: rgba(255, 255, 255, .8); margin-top: 2px; }
+
+        .ref {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--brand);
+        }
+
+        .col-client { grid-column: 1; grid-row: 1 / 3; display: flex; flex-direction: column; }
+        .col-server { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; }
+        .zone { flex: none; }
+        .col-client, .col-server { justify-content: center; }
+        .item-ref { background: var(--brand-50); border-color: var(--brand-100); color: var(--brand-600); font-weight: 600; }
+        .item-ref svg { flex-shrink: 0; }
+
+        .connector {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .http {
+            position: absolute;
+            left: 50%;
+            top: 318px;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            border: 2px solid var(--line);
+            border-radius: 999px;
+            padding: 10px 22px;
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--ink-2);
+            box-shadow: 0 10px 24px rgba(28, 27, 70, .08);
+        }
+
+        .http code { color: var(--brand-600); font-size: 19px; }
+
+        .footer-line {
+            margin-top: 30px;
+            font-size: 25px;
+            color: var(--ink-2);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .footer-line strong { color: var(--brand); }
+    </style>
+</head>
+<body>
+<div class="canvas">
+    <div class="kicker">Demo · Cấu trúc solution</div>
+    <div class="title">Một project dùng chung, hai nơi sử dụng</div>
+
+    <div class="stage">
+        <div class="col-client">
+            <div class="zone-label" style="color:var(--brand)">
+                Frontend <span class="pill" style="background:var(--brand-50)">chạy trong trình duyệt</span>
+            </div>
+            <div class="zone zone-client">
+                <div class="proj-head">
+                    <div class="proj-icon" style="background:var(--brand-50);color:var(--brand)">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 8h20"/><path d="M6 5.5h.01"/><path d="M9 5.5h.01"/></svg>
+                    </div>
+                    <div>
+                        <p class="proj-name">GpaDemo.Client</p>
+                        <p class="proj-type">Blazor WebAssembly</p>
+                    </div>
+                </div>
+                <div class="item item-ref"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Tham chiếu GpaDemo.Shared</span></div>
+                <div class="item"><span class="tick">✓</span><span>Form kiểm tra bằng <code>[Range]</code></span></div>
+                <div class="item"><span class="tick">✓</span><span>Xem trước GPA bằng <code>GpaCalculator</code></span></div>
+                <div class="item"><span class="tick">✓</span><span>Gọi API bằng <code>HttpClient</code> với lớp <code>Course</code></span></div>
+            </div>
+        </div>
+
+        <div class="shared">
+            <div class="proj-head">
+                <div class="proj-icon" style="background:rgba(255,255,255,.15);color:#fff">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                </div>
+                <div>
+                    <p class="proj-name">GpaDemo.Shared</p>
+                    <p class="proj-type">Class Library · viết một lần</p>
+                </div>
+            </div>
+            <div class="shared-file">
+                <p class="fname">Course.cs</p>
+                <p class="fdesc">Model và quy định nhập liệu</p>
+            </div>
+            <div class="shared-file">
+                <p class="fname">AcademicRules.cs</p>
+                <p class="fdesc">Điểm đạt, cách tính môn chưa đạt</p>
+            </div>
+            <div class="shared-file">
+                <p class="fname">GpaCalculator.cs</p>
+                <p class="fdesc">Công thức GPA, quy đổi hệ 4, xếp loại</p>
+            </div>
+        </div>
+
+        <div class="col-server">
+            <div class="zone-label" style="color:var(--sky-ink)">
+                Backend <span class="pill" style="background:var(--sky-50)">chạy trên máy chủ</span>
+            </div>
+            <div class="zone zone-server">
+                <div class="proj-head">
+                    <div class="proj-icon" style="background:var(--sky-50);color:var(--sky-ink)">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/></svg>
+                    </div>
+                    <div>
+                        <p class="proj-name">GpaDemo.Server</p>
+                        <p class="proj-type">ASP.NET Core Web API</p>
+                    </div>
+                </div>
+                <div class="item item-ref"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>Tham chiếu GpaDemo.Shared</span></div>
+                <div class="item"><span class="tick">✓</span><span>Tự kiểm tra bằng <code>[ApiController]</code></span></div>
+                <div class="item"><span class="tick">✓</span><span>Tính lại GPA bằng <code>GpaCalculator</code></span></div>
+                <div class="item"><span class="tick">✓</span><span>Phục vụ luôn các tệp Blazor</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-line">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4a44bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>
+        <span>Đổi một quy định trong <strong>GpaDemo.Shared</strong>, cả Frontend lẫn Backend cùng áp dụng sau lần build tiếp theo.</span>
+    </div>
+</div>
+</body>
+</html>

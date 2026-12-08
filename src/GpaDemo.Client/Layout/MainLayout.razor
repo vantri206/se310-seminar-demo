@@ -1,0 +1,20 @@
+﻿@inherits LayoutComponentBase
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-mark">G</div>
+            <p class="brand-name">Sổ tay GPA</p>
+        </div>
+    </div>
+</header>
+
+<main class="page">
+    @Body
+</main>
+
+<footer class="footer">
+    © @DateTime.Now.Year Sổ tay GPA
+</footer>
+
+<ToastHost />

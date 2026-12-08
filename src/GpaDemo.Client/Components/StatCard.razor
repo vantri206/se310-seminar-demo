@@ -1,0 +1,16 @@
+<div class="card stat tone-@Tone">
+    <div class="stat-icon"><Icon Name="@IconName" Size="20" /></div>
+    <div>
+        <p class="stat-label">@Label</p>
+        <p class="stat-value">@Value</p>
+        <p class="stat-sub">@Sub</p>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string IconName { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+    [Parameter] public string? Sub { get; set; }
+    [Parameter] public string Tone { get; set; } = "violet";
+}

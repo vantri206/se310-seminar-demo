@@ -1,0 +1,378 @@
+@page "/"
+@using System.ComponentModel.DataAnnotations
+@inject CourseApiClient Api
+@inject ToastService Toasts
+
+<PageTitle>Sổ tay GPA</PageTitle>
+
+<section class="hero">
+    <h1>Bảng điểm cá nhân</h1>
+    <button class="btn btn-ghost" @onclick="ResetAsync" disabled="@_isBusy">
+        <Icon Name="refresh" Size="16" /> Khôi phục dữ liệu mẫu
+    </button>
+</section>
+
+@if (_loadError is not null)
+{
+    <div class="card empty error-state">
+        <Icon Name="alert" Size="28" />
+        <p><strong>Không kết nối được máy chủ.</strong> @_loadError</p>
+        <button class="btn btn-primary" @onclick="LoadAsync">Thử lại</button>
+    </div>
+}
+else if (_isLoading)
+{
+    <section class="stats">
+        @for (var i = 0; i < 4; i++)
+        {
+            <div class="card stat skeleton"></div>
+        }
+    </section>
+}
+else
+{
+    <section class="stats">
+        <div class="card stat stat-hero">
+            <GpaRing Value="Summary.Gpa10" Max="10" />
+            <div>
+                <p class="stat-label">GPA tích lũy (hệ 10)</p>
+                <p class="stat-value big">@Summary.Gpa10.ToString("0.00")</p>
+                <p class="stat-sub">Tính trên @Summary.GpaCredits tín chỉ</p>
+            </div>
+        </div>
+        <StatCard IconName="award" Label="GPA hệ 4" Value="@(Summary.Gpa4.ToString("0.00"))" Sub="Quy đổi qua điểm chữ" Tone="violet" />
+        <StatCard IconName="layers" Label="Tín chỉ đã đạt" Value="@Summary.EarnedCredits.ToString()" Sub="@($"{Summary.CourseCount} môn trong bảng điểm")" Tone="sky" />
+        <StatCard IconName="trophy" Label="Xếp loại học lực" Value="@Summary.Classification" Sub="Theo GPA hệ 10" Tone="@ClassificationTone(Summary.Classification)" />
+    </section>
+
+    <section class="layout">
+        <div class="col-side">
+            <div class="card">
+                <div class="card-head">
+                    <h2><Icon Name="plus" /> Thêm môn học</h2>
+                </div>
+
+                <EditForm Model="_newCourse" OnValidSubmit="AddAsync">
+                    <DataAnnotationsValidator />
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="code">Mã môn</label>
+                            <InputText id="code" @bind-Value="_newCourse.Code" placeholder="VD: SE310" autocomplete="off" />
+                            <ValidationMessage For="() => _newCourse.Code" />
+                        </div>
+                        <div class="field">
+                            <label for="semester">Học kỳ</label>
+                            <InputSelect id="semester" @bind-Value="_newCourse.Semester">
+                                @foreach (var semester in AcademicRules.Semesters)
+                                {
+                                    <option value="@semester">@semester</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => _newCourse.Semester" />
+                        </div>
+                        <div class="field span-2">
+                            <label for="name">Tên môn học</label>
+                            <InputText id="name" @bind-Value="_newCourse.Name" placeholder="VD: Công nghệ .NET" autocomplete="off" />
+                            <ValidationMessage For="() => _newCourse.Name" />
+                        </div>
+                        <div class="field">
+                            <label for="credits">Số tín chỉ</label>
+                            <InputNumberLive id="credits" @bind-Value="_newCourse.Credits" ParsingErrorMessage="Số tín chỉ phải là số nguyên" />
+                            <ValidationMessage For="() => _newCourse.Credits" />
+                        </div>
+                        <div class="field">
+                            <label for="score">Điểm (hệ 10)</label>
+                            <InputNumberLive id="score" @bind-Value="_newCourse.Score" placeholder="0 – 10" ParsingErrorMessage="Điểm phải là số" />
+                            <ValidationMessage For="() => _newCourse.Score" />
+                        </div>
+                    </div>
+
+                    @if (Preview is { } preview)
+                    {
+                        var delta = preview.Summary.Gpa10 - Summary.Gpa10;
+                        <div class="preview">
+                            <div class="preview-grade grade-@GradeCss(preview.Grade.Letter)">@preview.Grade.Letter</div>
+                            <div class="preview-body">
+                                <p class="preview-label">GPA nếu thêm môn này</p>
+                                <p class="preview-value">
+                                    @preview.Summary.Gpa10.ToString("0.00")
+                                    <span class="delta @(delta >= 0 ? "up" : "down")">@(delta >= 0 ? "▲" : "▼") @Math.Abs(delta).ToString("0.00")</span>
+                                </p>
+                            </div>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-primary btn-block" disabled="@_isBusy">
+                        <Icon Name="plus" Size="16" /> Lưu vào bảng điểm
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+
+        <div class="col-stack">
+            <div class="card col-main">
+                <div class="card-head">
+                    <h2><Icon Name="book" /> Danh sách môn học</h2>
+                    <div class="search">
+                        <Icon Name="search" Size="16" />
+                        <input placeholder="Tìm theo mã hoặc tên môn…" @bind="_searchText" @bind:event="oninput" />
+                    </div>
+                </div>
+
+                <div class="chips">
+                    <button class="chip @(_semesterFilter is null ? "active" : null)" @onclick="() => _semesterFilter = null">
+                        Tất cả <span>@_courses.Count</span>
+                    </button>
+                    @foreach (var semester in AcademicRules.Semesters)
+                    {
+                        var courseCount = _courses.Count(c => c.Semester == semester);
+                        <button class="chip @(_semesterFilter == semester ? "active" : null)" @onclick="() => _semesterFilter = semester">
+                            @semester <span>@courseCount</span>
+                        </button>
+                    }
+                </div>
+
+                @if (VisibleCourses.Count == 0)
+                {
+                    <div class="empty">
+                        <Icon Name="filter" Size="28" />
+                        <p>Không có môn học nào khớp bộ lọc.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Mã môn</th>
+                                    <th>Tên môn học</th>
+                                    <th>Học kỳ</th>
+                                    <th class="num">TC</th>
+                                    <th class="num">Điểm</th>
+                                    <th class="num">Chữ</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var course in VisibleCourses)
+                                {
+                                    var score = course.Score ?? 0;
+                                    var grade = GpaCalculator.ToLetterGrade(score);
+                                    var failed = score < AcademicRules.PASSING_SCORE;
+                                    <tr class="@(failed ? "row-fail" : null) @(course.Id == _lastAddedId ? "row-new" : null)" @key="course.Id">
+                                        <td><span class="code">@course.Code</span></td>
+                                        <td>
+                                            <span class="course-name">@course.Name</span>
+                                            @if (failed)
+                                            {
+                                                <span class="tag tag-fail">Chưa đạt</span>
+                                                @if (AcademicRules.ExcludesFailedCourses)
+                                                {
+                                                    <span class="tag tag-muted">Không tính GPA</span>
+                                                }
+                                            }
+                                        </td>
+                                        <td class="muted">@course.Semester</td>
+                                        <td class="num">@course.Credits</td>
+                                        <td class="num"><span class="score score-@ScoreCss(score)">@score.ToString("0.0")</span></td>
+                                        <td class="num"><span class="grade grade-@GradeCss(grade.Letter)">@grade.Letter</span></td>
+                                        <td class="num">
+                                            <button class="icon-btn" title="Xoá môn" @onclick="() => DeleteAsync(course)" disabled="@_isBusy">
+                                                <Icon Name="trash" Size="16" />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="table-foot">
+                        <span>@(VisibleCourses.Count == _courses.Count ? $"{_courses.Count} môn học" : $"{VisibleCourses.Count} / {_courses.Count} môn học")</span>
+                        <span class="table-total">
+                            @(_semesterFilter is null ? "Điểm trung bình" : "Điểm TB học kỳ")
+                            <strong>@(FilteredSummary.GpaCredits > 0 ? FilteredSummary.Gpa10.ToString("0.00") : "—")</strong>
+                            <span class="dot">·</span>
+                            @FilteredSummary.GpaCredits tín chỉ
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    private List<Course> _courses = [];
+    private Course _newCourse = CreateEmptyCourse(null);
+    private string _searchText = "";
+    private string? _semesterFilter;
+    private Guid? _lastAddedId;
+    private bool _isLoading = true;
+    private bool _isBusy;
+    private string? _loadError;
+
+    private GpaSummary Summary => GpaCalculator.Summarize(_courses);
+
+    private List<Course> VisibleCourses => _courses
+        .Where(c => _semesterFilter is null || c.Semester == _semesterFilter)
+        .Where(c => string.IsNullOrWhiteSpace(_searchText)
+            || c.Code.Contains(_searchText, StringComparison.OrdinalIgnoreCase)
+            || c.Name.Contains(_searchText, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(c => SemesterIndex(c.Semester))
+        .ThenBy(c => c.Code)
+        .ToList();
+
+    private GpaSummary FilteredSummary => GpaCalculator.Summarize(VisibleCourses);
+
+    private (GpaSummary Summary, LetterGrade Grade)? Preview
+    {
+        get
+        {
+            if (_newCourse.Score is not double score
+                || !IsValid(nameof(Course.Score), _newCourse.Score)
+                || !IsValid(nameof(Course.Credits), _newCourse.Credits))
+            {
+                return null;
+            }
+
+            return (GpaCalculator.Summarize(_courses.Append(_newCourse)), GpaCalculator.ToLetterGrade(score));
+        }
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _loadError = null;
+        try
+        {
+            _courses = await Api.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            _loadError = ex.Message;
+            Console.WriteLine($"[Home] Load failed: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        _isBusy = true;
+        try
+        {
+            var result = await Api.AddAsync(_newCourse);
+            if (!result.Ok || result.Data is null)
+            {
+                Toasts.Show(ToastKind.Error, $"Máy chủ từ chối ({result.StatusCode})", result.Errors, 8000);
+                return;
+            }
+
+            _courses.Add(result.Data);
+            _lastAddedId = result.Data.Id;
+            Toasts.Show(ToastKind.Success, $"Đã lưu {result.Data.Code} lên máy chủ",
+                [$"{result.Data.Name} · {result.Data.Credits} tín chỉ · {result.Data.Score:0.0} điểm"]);
+            _newCourse = CreateEmptyCourse(_newCourse.Semester);
+        }
+        catch (Exception ex)
+        {
+            Toasts.Show(ToastKind.Error, "Không gửi được yêu cầu", [ex.Message], 8000);
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task DeleteAsync(Course course)
+    {
+        _isBusy = true;
+        try
+        {
+            if (await Api.DeleteAsync(course.Id))
+            {
+                _courses.Remove(course);
+                Toasts.Show(ToastKind.Info, $"Đã xoá {course.Code}");
+            }
+            else
+            {
+                Toasts.Show(ToastKind.Error, $"Không xoá được {course.Code}");
+            }
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task ResetAsync()
+    {
+        _isBusy = true;
+        try
+        {
+            await Api.ResetAsync();
+            _courses = await Api.GetAllAsync();
+            _lastAddedId = null;
+            _semesterFilter = null;
+            _searchText = "";
+            Toasts.Show(ToastKind.Info, "Đã khôi phục dữ liệu mẫu");
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private bool IsValid(string propertyName, object? value) => Validator.TryValidateProperty(
+        value, new ValidationContext(_newCourse) { MemberName = propertyName }, null);
+
+    private static Course CreateEmptyCourse(string? semester) => new()
+    {
+        Semester = semester ?? AcademicRules.Semesters[^1],
+        Credits = 4,
+    };
+
+    private static int SemesterIndex(string semester)
+    {
+        for (var i = 0; i < AcademicRules.Semesters.Count; i++)
+        {
+            if (AcademicRules.Semesters[i] == semester)
+            {
+                return i;
+            }
+        }
+
+        return int.MaxValue;
+    }
+
+    private static string ScoreCss(double score) => score switch
+    {
+        >= 8.0 => "high",
+        >= 6.5 => "mid",
+        >= AcademicRules.PASSING_SCORE => "low",
+        _ => "fail",
+    };
+
+    private static string GradeCss(string letter) => letter switch
+    {
+        "A" => "a",
+        "B+" or "B" => "b",
+        "C+" or "C" => "c",
+        "D+" => "d",
+        _ => "f",
+    };
+
+    private static string ClassificationTone(string classification) => classification switch
+    {
+        "Xuất sắc" or "Giỏi" => "green",
+        "Khá" => "violet",
+        "Trung bình" => "amber",
+        _ => "red",
+    };
+}

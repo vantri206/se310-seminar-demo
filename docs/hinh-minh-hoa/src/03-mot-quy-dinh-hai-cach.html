@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Đổi một quy định: React + .NET và Blazor + .NET</title>
+    <link rel="stylesheet" href="common.css" />
+    <style>
+        /* [03-mot-quy-dinh-hai-cach] Closing slide of the demo: one rule change, two stacks. */
+        .compare {
+            flex: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 48px;
+            margin-top: 40px;
+        }
+
+        .side {
+            border-radius: 28px;
+            padding: 36px 38px;
+            background: #fff;
+            border: 2px solid var(--line);
+            box-shadow: 0 20px 48px rgba(28, 27, 70, .08);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .side-blazor { border-color: #cfccf6; background: linear-gradient(180deg, #fbfbff, #fff); }
+
+        .side-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .side-title { font-size: 36px; font-weight: 700; }
+
+        .count {
+            font-size: 22px;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .count-bad { background: var(--amber-50); color: var(--amber); }
+        .count-good { background: var(--green-50); color: var(--green); }
+
+        .file {
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .file-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+            background: #f4f4fa;
+            border-bottom: 1px solid var(--line);
+            font-size: 19px;
+        }
+
+        .file-bar .path { font-family: var(--mono); font-weight: 600; color: var(--ink-2); }
+
+        .lang {
+            font-size: 15px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 8px;
+        }
+
+        .lang-cs { background: var(--brand-50); color: var(--brand); }
+        .lang-ts { background: #e0efff; color: #1d4ed8; }
+
+        pre {
+            font-family: var(--mono);
+            font-size: 20px;
+            line-height: 1.65;
+            padding: 14px 18px;
+            color: var(--ink);
+            white-space: pre;
+        }
+
+        .del { display: block; background: #fdecec; color: #991b1b; text-decoration: line-through; text-decoration-color: rgba(153, 27, 27, .45); }
+        .add { display: block; background: #e7f7ee; color: #166534; }
+        .c { color: var(--muted); }
+
+        .risk, .win {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 22px;
+            line-height: 1.45;
+        }
+
+        .risk { background: var(--amber-50); color: #92400e; }
+        .win { background: var(--green-50); color: #166534; }
+        .risk svg, .win svg { flex-shrink: 0; margin-top: 3px; }
+
+        .spacer { flex: 1; }
+
+        .bottom {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 20px 28px;
+            border-radius: 20px;
+            background: linear-gradient(90deg, var(--brand-50), var(--sky-50));
+            font-size: 24px;
+            color: var(--ink-2);
+        }
+
+        .bottom strong { color: var(--ink); }
+    </style>
+</head>
+<body>
+<div class="canvas">
+    <div class="kicker">Sau demo · Cùng một yêu cầu, hai cách làm</div>
+    <div class="title">Quy định mới: mỗi môn tối đa 4 tín chỉ</div>
+
+    <div class="compare">
+        <!-- [03-mot-quy-dinh-hai-cach] React side -->
+        <div class="side">
+            <div class="side-head">
+                <p class="side-title">React + ASP.NET Core</p>
+                <span class="count count-bad">Sửa 2 nơi, 2 ngôn ngữ</span>
+            </div>
+            <div class="file">
+                <div class="file-bar"><span class="path">Backend/Models/Course.cs</span><span class="lang lang-cs">C#</span></div>
+<pre><span class="del">[Range(1, 6)]</span><span class="add">[Range(1, 4, ErrorMessage = "Mỗi môn tối đa 4 tín chỉ")]</span>public int Credits { get; set; }</pre>
+            </div>
+            <div class="file">
+                <div class="file-bar"><span class="path">frontend/src/schemas/course.ts</span><span class="lang lang-ts">TS</span></div>
+<pre><span class="c">// viết lại cùng quy định bằng Zod</span>
+<span class="del">credits: z.number().min(1).max(6),</span><span class="add">credits: z.number().min(1).max(4, "Mỗi môn tối đa 4 tín chỉ"),</span></pre>
+            </div>
+            <div class="spacer"></div>
+            <div class="risk">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                <span>Quên sửa một bên: form vẫn cho nhập 5 tín chỉ nhưng API báo lỗi, hoặc ngược lại.</span>
+            </div>
+        </div>
+
+        <!-- [03-mot-quy-dinh-hai-cach] Blazor side -->
+        <div class="side side-blazor">
+            <div class="side-head">
+                <p class="side-title">Blazor + ASP.NET Core</p>
+                <span class="count count-good">Sửa 1 dòng, 1 ngôn ngữ</span>
+            </div>
+            <div class="file">
+                <div class="file-bar"><span class="path">GpaDemo.Shared/Course.cs</span><span class="lang lang-cs">C#</span></div>
+<pre><span class="del">[Range(1, 6, ErrorMessage = "Số tín chỉ phải từ 1 đến 6")]</span><span class="add">[Range(1, 4, ErrorMessage = "Mỗi môn tối đa 4 tín chỉ")]</span>public int Credits { get; set; } = 4;</pre>
+            </div>
+            <div class="win">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Frontend:</strong> form báo lỗi ngay khi nhập 5 tín chỉ.</span>
+            </div>
+            <div class="win">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Backend:</strong> gửi thẳng request vẫn bị chặn với đúng thông báo đó.</span>
+            </div>
+            <div class="win">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Logic:</strong> công thức GPA cũng dùng chung, không chỉ quy định nhập liệu.</span>
+            </div>
+            <div class="spacer"></div>
+        </div>
+    </div>
+
+    <div class="bottom">
+        <span><strong>Kiến trúc giống nhau</strong> (Frontend gọi Web API). Khác ở chỗ Frontend viết bằng C#, nên quy định và logic chỉ nằm ở một nơi.</span>
+    </div>
+</div>
+</body>
+</html>
