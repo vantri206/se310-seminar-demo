@@ -4,6 +4,10 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $url = 'http://localhost:5270'
 
+foreach ($name in 'CustomAfterMicrosoftCommonTargets', 'CustomAfterMicrosoftCommonCrossTargetingTargets', 'CSDEVKIT_PROJECTDATA_TASKS_ASSEMBLY') {
+    Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+}
+
 function Test-Server([string]$target) {
     try {
         Invoke-WebRequest -Uri $target -UseBasicParsing -TimeoutSec 2 | Out-Null

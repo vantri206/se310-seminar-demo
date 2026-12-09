@@ -17,74 +17,71 @@ cd se310-seminar-demo
 .\demo.ps1
 ```
 
-`demo.ps1` mở một menu trong terminal. Mỗi thao tác chỉ cần bấm một phím, không cần Enter:
+`demo.ps1` mở một menu trong terminal. Bấm một phím, không cần Enter:
 
 | Phím | Việc |
 |---|---|
-| **1** | Build và chạy app, tự mở `http://localhost:5270`. Nếu app đang chạy thì tắt, build lại rồi chạy lại |
-| **2** | Kiểm tra máy chủ: in GPA do máy chủ tính, rồi gửi thẳng một môn 5 tín chỉ lên API (không qua web) và in máy chủ nhận hay từ chối |
+| **1** | Build và chạy app, tự mở `http://localhost:5270`. App đang chạy thì tắt, build lại rồi chạy lại |
+| **2** | Gửi môn IT003 Cấu trúc dữ liệu và giải thuật, 4 tín chỉ, 9.5 điểm thẳng lên API. In GPA hệ 10 và hệ 4 do máy chủ tính trước và sau khi thêm |
 | **3** | Khôi phục 5 môn mẫu |
 | **4** | Mở trang web |
 | **5** | Tắt app |
-| **Q** | Thoát menu, đồng thời tắt app |
+| **Q** | Tắt app và thoát |
 
-Không cần đăng nhập hay database: dữ liệu lưu trong bộ nhớ của server. Mỗi lần khởi động lại, app trở về 5 môn mẫu: GPA **7.20 · Khá** (trình duyệt tiếng Việt hiện `7,20`).
+Không cần đăng nhập hay database: dữ liệu lưu trong bộ nhớ của server. Mỗi lần khởi động lại, app trở về 5 môn mẫu với GPA **7.20 · Khá**. Trình duyệt tiếng Việt hiện `7,20`.
 
 Cách chạy khác:
 
 | Việc | Lệnh |
 |---|---|
-| Chỉ chạy app, không có menu | `.\run.ps1` (dừng: **Ctrl + C**) |
-| Gọi một thao tác của menu rồi thoát | `.\demo.ps1 start`, `.\demo.ps1 check`, `.\demo.ps1 reset`, `.\demo.ps1 open`, `.\demo.ps1 stop` |
+| Chỉ chạy app, không có menu | `.\run.ps1`, dừng bằng **Ctrl + C** |
+| Gọi một thao tác của menu rồi thoát | `.\demo.ps1 start`, `.\demo.ps1 add`, `.\demo.ps1 reset`, `.\demo.ps1 open`, `.\demo.ps1 stop` |
 | Windows chặn chạy script | `powershell -ExecutionPolicy Bypass -File .\demo.ps1` |
 | macOS / Linux | `dotnet run --project src/GpaDemo.Server`, rồi mở `http://localhost:5270` |
-| Visual Studio | Mở `GpaDemo.sln`, nhấn **F5** (dừng: **Shift + F5**) |
+| Visual Studio | Mở `GpaDemo.sln`, nhấn **F5**, dừng bằng **Shift + F5** |
 
 ## Các bước demo
 
-Kịch bản đầy đủ, lời thoại và số liệu đối chiếu: [`docs/KICH-BAN-DEMO.md`](docs/KICH-BAN-DEMO.md). Chỉ có bước 4 phải gõ tay.
+Kịch bản đầy đủ có lời thoại và số liệu đối chiếu: [`docs/KICH-BAN-DEMO.md`](docs/KICH-BAN-DEMO.md). Chỉ bước 4 phải gõ tay.
 
-**1. Chạy app:** `.\demo.ps1`, bấm **1**. Kiểm tra thẻ GPA hiện **7.20 · Khá**.
+**1. Chạy app:** `.\demo.ps1`, bấm **1**. Thẻ GPA hiện **7.20 · Khá**.
 
-**2. Dùng app trên web:** nhập môn `SE347`, tên `Công nghệ Web và ứng dụng`, 4 tín chỉ, điểm `9.5` → xem trước GPA `7.58`, bấm **Lưu vào bảng điểm**. Thử nhập sai (mã `se3`, điểm `12`) để thấy báo lỗi.
+**2. Dùng app trên web:** nhập môn `SE347`, tên `Công nghệ Web và ứng dụng`, 4 tín chỉ, điểm `9.5`, xem GPA dự kiến `7.58`, bấm **Lưu vào bảng điểm**. Thử nhập mã `se3` hoặc điểm `12` để thấy báo lỗi.
 
-**3. Ghi lại trạng thái trước khi sửa:** trên web bấm **Khôi phục dữ liệu mẫu**, rồi ở terminal bấm **2**:
+**3. Ghi lại kết quả trước khi sửa:** trên web bấm **Khôi phục dữ liệu mẫu**, ở terminal bấm **2**, rồi nhấn **F5** trên web:
 
 ```
-  GPA computed by server : 7.2 / 10, 2.8 / 4, Khá
-  Server response        : ACCEPTED (HTTP 200)
+  Server GPA before : 7.20 / 10   2.80 / 4   Khá
+  Added course      : IT003 Cấu trúc dữ liệu và giải thuật, 4 credits, score 9.5
+  Server GPA after  : 7.58 / 10   3.00 / 4   Khá
 ```
 
-**4. Đổi quy định:** sửa 2 dòng trong `src/GpaDemo.Shared`:
+Web hiện thêm IT003, GPA **7,58** và **3,00**, khớp với máy chủ.
+
+**4. Đổi quy định:** trong `src/GpaDemo.Shared/AcademicRules.cs` đổi `true` thành `false`:
 
 ```csharp
-// Course.cs
-[Range(1, 6, ErrorMessage = "Số tín chỉ phải từ 1 đến 6")]   // đổi thành:
-[Range(1, 4, ErrorMessage = "Mỗi môn tối đa 4 tín chỉ")]
-
-// AcademicRules.cs
-public const bool COUNT_FAILED_COURSES_IN_GPA = true;          // đổi thành:
 public const bool COUNT_FAILED_COURSES_IN_GPA = false;
 ```
 
-**5. Chạy lại:** ở terminal bấm **1**, rồi nhấn **F5** trên trình duyệt.
+**5. Chạy lại:** ở terminal bấm **1**, rồi nhấn **F5** trên web. GPA thành **8,00 · Giỏi**, hệ 4 là **3,50**, môn IT004 có nhãn "Không tính GPA".
 
-**6. Chứng minh cả hai bên cùng đổi:**
-- Web: GPA thành **8.00 · Giỏi**, môn IT004 có nhãn "Không tính GPA", gõ 5 tín chỉ thì form báo ngay "Mỗi môn tối đa 4 tín chỉ".
-- Terminal: bấm **2**, kết quả mới nằm ngay dưới kết quả ở bước 3:
+**6. Chứng minh máy chủ cũng đổi:** bấm **2**, rồi **F5** trên web:
 
 ```
-  GPA computed by server : 8 / 10, 3.5 / 4, Giỏi
-  Server response        : REJECTED (HTTP 400)
-                           Credits: Mỗi môn tối đa 4 tín chỉ
+  Server GPA before : 8.00 / 10   3.50 / 4   Giỏi
+  Added course      : IT003 Cấu trúc dữ liệu và giải thuật, 4 credits, score 9.5
+  Server GPA after  : 8.30 / 10   3.60 / 4   Giỏi
 ```
 
-**7. Sau demo:** trả 2 dòng ở bước 4 về như cũ, bấm **1** để chạy lại hoặc **Q** để thoát.
+Web hiện GPA **8,30** và **3,60**, khớp với máy chủ.
+
+**7. Sau demo:** trả dòng ở bước 4 về `true`, bấm **1** để chạy lại hoặc **Q** để thoát.
 
 ## Cấu trúc
 
 ```
-demo.ps1                 Menu chạy demo (build, chạy, kiểm tra máy chủ, reset)
+demo.ps1                 Menu chạy demo: build, chạy, thêm môn qua API, reset
 run.ps1                  Chỉ build và chạy app
 GpaDemo.sln
 ├── src/GpaDemo.Shared   Class Library dùng chung

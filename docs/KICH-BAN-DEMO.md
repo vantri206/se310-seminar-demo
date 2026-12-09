@@ -1,70 +1,58 @@
-# Kịch bản demo (đọc theo, khoảng 7 phút)
+# Kịch bản demo đọc theo, khoảng 7 phút
 
-**Thông điệp cần chứng minh:** Frontend và Backend dùng chung một project C# (`GpaDemo.Shared`), nên **sửa một chỗ trong Shared thì cả hai bên cùng đổi**, không phải sửa thêm ở Client hay Server.
+**Thông điệp cần chứng minh:** Frontend và Backend dùng chung project C# `GpaDemo.Shared`, nên **sửa một chỗ trong Shared thì cả hai bên cùng đổi**, không phải sửa thêm ở Client hay Server.
 
-Không dùng DevTools (F12). Chỉ chuyển qua lại giữa **IDE**, **trình duyệt** và **terminal**.
+Không dùng DevTools. Chỉ chuyển qua lại giữa **IDE**, **trình duyệt** và **terminal**.
 
-**Chỉ gõ tay đúng 2 dòng code trong Shared.** Mọi việc còn lại (build, chạy, khởi động lại, gọi API, khôi phục dữ liệu) đều làm bằng một phím trong menu của `demo.ps1`.
+**Chỉ gõ tay đúng 1 dòng code trong Shared.** Build, chạy, khởi động lại, thêm môn qua API, khôi phục dữ liệu đều làm bằng một phím trong menu của `demo.ps1`.
 
-Quy ước trong kịch bản:
+Quy ước:
 - **🖥 Làm:** thao tác trên máy.
 - **🗣 Nói:** câu đọc theo.
-- **👀 Chỉ ra:** điều khán giả phải thấy được.
+- **👀 Chỉ ra:** điều khán giả phải thấy.
 
 ---
 
-## 0. Chuẩn bị (trước giờ trình bày)
+## 0. Chuẩn bị trước giờ trình bày
 
-1. Mở thư mục repo bằng IDE. Mở sẵn các tab theo thứ tự sẽ trình bày:
+1. Mở thư mục repo bằng IDE. Mở sẵn các tab theo thứ tự trình bày:
    1. `src/GpaDemo.Client/Pages/Home.razor`
    2. `src/GpaDemo.Client/Services/CourseApiClient.cs`
    3. `src/GpaDemo.Server/Controllers/CoursesController.cs`
    4. `src/GpaDemo.Shared/Course.cs`
    5. `src/GpaDemo.Shared/AcademicRules.cs`
-2. Phóng to chữ:
-   - IDE: cỡ chữ khoảng 20.
-   - Trình duyệt: Ctrl + `+` đến 125–150%.
+2. Phóng to chữ: IDE cỡ chữ khoảng 20, trình duyệt Ctrl + `+` đến 125–150%.
 3. Mở **1 terminal** trong IDE ở thư mục gốc của repo, chạy:
    ```powershell
    .\demo.ps1
    ```
-   Bấm **1** để build và chạy app trước giờ trình bày. Trình duyệt tự mở `http://localhost:5270`. Để nguyên terminal này suốt buổi demo.
-4. Kiểm tra code đang ở quy định gốc: `[Range(1, 6, …)]` và `COUNT_FAILED_COURSES_IN_GPA = true`.
-5. Trên web, kiểm tra thẻ GPA hiện **7,20 · Khá**.
+   Bấm **1**. Script build, chạy app và tự mở `http://localhost:5270`. Để nguyên terminal này suốt buổi demo.
+4. Kiểm tra `AcademicRules.cs` đang là `COUNT_FAILED_COURSES_IN_GPA = true`.
+5. Trên web, thẻ GPA hiện **7,20 · Khá**.
 
 ### Menu của `demo.ps1`
 
-Mỗi thao tác chỉ cần bấm một phím, không cần Enter. Kết quả các lần bấm được giữ lại trên terminal, nên kết quả **trước** và **sau** khi sửa nằm ngay trên dưới nhau để so sánh.
+Bấm một phím, không cần Enter. Kết quả các lần bấm được giữ lại trên terminal, nên lần trước và lần sau khi sửa nằm ngay trên dưới nhau.
 
 | Phím | Việc | Khi nào dùng |
 |---|---|---|
-| **1** | Build và chạy app. Nếu app đang chạy thì tắt, build lại rồi chạy lại | Đầu buổi, và **sau khi sửa Shared** |
-| **2** | Kiểm tra máy chủ: hỏi GPA do máy chủ tính, rồi gửi thẳng một môn 5 tín chỉ lên API, **không đi qua web** | Trước và sau khi sửa Shared |
-| **3** | Khôi phục 5 môn mẫu | Trước bước so sánh, và khi tập lại |
+| **1** | Build và chạy app. App đang chạy thì tắt, build lại rồi chạy lại | Đầu buổi và **sau khi sửa Shared** |
+| **2** | Gửi môn **IT003 Cấu trúc dữ liệu và giải thuật**, 4 tín chỉ, 9.5 điểm thẳng lên API, không qua web. In GPA do máy chủ tính trước và sau khi thêm | Trước và sau khi sửa Shared |
+| **3** | Khôi phục 5 môn mẫu | Trước bước so sánh và khi tập lại |
 | **4** | Mở trang web | Lỡ đóng tab trình duyệt |
 | **5** | Tắt app | Khi cần |
-| **Q** | Thoát menu, đồng thời tắt app | Cuối buổi |
+| **Q** | Tắt app và thoát | Cuối buổi |
 
-Phím **2** in ra như sau (đây là kết quả với quy định gốc):
-```
----------- Server check #1 (12:43:11) ----------
-  GPA computed by server : 7.2 / 10, 2.8 / 4, Khá
-  Credits counted in GPA : 20 (5 courses)
-  Send 5-credit course   : SE999, 5 credits, score 9.5 (straight to the API, no web UI)
-  Server response        : ACCEPTED (HTTP 200)
-                           (test course removed again, data unchanged)
-------------------------------------------------
-```
-Nếu máy chủ nhận môn thử, script tự xoá môn đó ngay, nên dữ liệu trên web không bị lệch.
+Bấm **2** nhiều lần vẫn chỉ có một môn IT003: script xoá IT003 cũ trước khi thêm lại.
 
 ---
 
-## 1. Chạy app và giới thiệu tổng quan (~45 giây)
+## 1. Chạy app và giới thiệu tổng quan · 45 giây
 
-**🖥 Làm:** Chuyển sang trình duyệt ở `http://localhost:5270` (app đã chạy sẵn bằng phím **1** lúc chuẩn bị).
+**🖥 Làm:** Chuyển sang trình duyệt ở `http://localhost:5270`.
 
 **🗣 Nói:**
-> "Đây là demo của nhóm: Sổ tay GPA, một ứng dụng web nhỏ để sinh viên quản lý bảng điểm. Trên cùng là 4 thẻ tổng kết: GPA hệ 10, GPA hệ 4, số tín chỉ tích lũy và số môn. Bên trái là form thêm môn học, bên phải là bảng điểm."
+> "Đây là demo của nhóm: Sổ tay GPA, một ứng dụng web nhỏ để sinh viên quản lý bảng điểm. Trên cùng là 4 thẻ tổng kết: GPA hệ 10, GPA hệ 4, số tín chỉ tích lũy và xếp loại. Bên trái là form thêm môn học, bên phải là bảng điểm."
 
 **🖥 Làm:** Chuyển sang IDE, mở thư mục `src`, chỉ lần lượt 3 project.
 
@@ -76,16 +64,16 @@ Nếu máy chủ nhận môn thử, script tự xoá môn đó ngay, nên dữ l
 
 ---
 
-## 2. Giới thiệu code Frontend, Backend, Shared (~2 phút)
+## 2. Giới thiệu code Frontend, Backend, Shared · 2 phút
 
 ### 2.1 Frontend: `Home.razor`
 
 **🖥 Làm:** Mở tab `Home.razor`, để ở đầu file.
 
 **🗣 Nói:**
-> "Đây là toàn bộ trang chính của Frontend. Phần trên của file là HTML bình thường: thẻ `section`, `table`, form nhập liệu."
+> "Đây là trang chính của Frontend. Phần trên của file là HTML bình thường: thẻ `section`, `table`, form nhập liệu."
 
-**🖥 Làm:** Cuộn xuống khối `@code` (dòng 206).
+**🖥 Làm:** Cuộn xuống khối `@code` ở dòng 206.
 
 **🗣 Nói:**
 > "Còn đây là logic của giao diện: danh sách môn học, hàm thêm, hàm xoá, hàm tải dữ liệu. Tất cả viết bằng C#, không có dòng JavaScript nào.
@@ -108,7 +96,7 @@ Nếu máy chủ nhận môn thử, script tự xoá môn đó ngay, nên dữ l
 **🖥 Làm:** Mở tab `CoursesController.cs`. Chỉ dòng 7 `[ApiController]`, dòng 15 `Add(Course course)`, dòng 37 `GetSummary()`.
 
 **🗣 Nói:**
-> "Đây là Backend. Hàm `Add` nhận vào đúng class `Course` mà Frontend vừa gửi. Attribute `[ApiController]` ở dòng 7 làm máy chủ tự kiểm tra dữ liệu bằng các quy định trong `Course`. Dữ liệu sai sẽ bị trả lỗi 400 trước khi vào hàm, nên trong hàm không có dòng `if` kiểm tra nào.
+> "Đây là Backend. Hàm `Add` nhận vào đúng class `Course` mà Frontend vừa gửi. Attribute `[ApiController]` làm máy chủ tự kiểm tra dữ liệu bằng các quy định trong `Course`.
 > Dòng 37 là API trả về GPA. Nó gọi đúng hàm `GpaCalculator.Summarize` mà Frontend dùng."
 
 ### 2.3 Shared: `Course.cs` và `AcademicRules.cs`
@@ -126,7 +114,7 @@ Nếu máy chủ nhận môn thử, script tự xoá môn đó ngay, nên dữ l
 
 ---
 
-## 3. Chạy thử web (~1 phút 15 giây)
+## 3. Chạy thử web · 1 phút 15 giây
 
 **🖥 Làm:** Chuyển sang trình duyệt.
 
@@ -148,14 +136,12 @@ Nếu máy chủ nhận môn thử, script tự xoá môn đó ngay, nên dữ l
    **🗣 Nói:**
    > "Báo lỗi cũng hiện ngay khi gõ, với đúng câu chữ viết trong `Course.cs` lúc nãy."
 
-4. Nhập đúng:
+4. Nhập đúng rồi bấm **Lưu vào bảng điểm**:
    - Mã: `SE347`
-   - Học kỳ: chọn một học kỳ bất kỳ
+   - Học kỳ: chọn học kỳ bất kỳ
    - Tên: `Công nghệ Web và ứng dụng`
    - Số tín chỉ: `4`
    - Điểm: `9.5`
-
-   Bấm **Lưu vào bảng điểm**.
 
    **👀 Chỉ ra:** thông báo đã lưu, dòng mới sáng lên trong bảng, thẻ GPA thành **7,58**.
 
@@ -164,117 +150,112 @@ Nếu máy chủ nhận môn thử, script tự xoá môn đó ngay, nên dữ l
 
 ---
 
-## 4. Ghi lại trạng thái TRƯỚC khi sửa (~45 giây)
+## 4. Ghi lại kết quả TRƯỚC khi sửa · 1 phút
 
 Bước này tạo mốc để so sánh. Sau khi sửa code sẽ làm lại y hệt.
 
 **🖥 Làm:** Trên web, bấm **Khôi phục dữ liệu mẫu**.
 
-**👀 Chỉ ra (Frontend):** thẻ GPA về **7,20 · Khá**, GPA hệ 4 là **2,80**.
+**👀 Chỉ ra:** thẻ GPA về **7,20 · Khá**, GPA hệ 4 là **2,80**.
 
 **🗣 Nói:**
-> "Bây giờ em hỏi thẳng máy chủ, không qua giao diện."
+> "Bây giờ em không dùng giao diện nữa, mà gửi thẳng môn IT003 Cấu trúc dữ liệu và giải thuật lên API, rồi hỏi máy chủ GPA bao nhiêu."
 
 **🖥 Làm:** Chuyển sang terminal, bấm **2**.
 
-**👀 Chỉ ra (Backend):**
+**👀 Chỉ ra:**
 ```
-  GPA computed by server : 7.2 / 10, 2.8 / 4, Khá
-  Credits counted in GPA : 20 (5 courses)
-  ...
-  Server response        : ACCEPTED (HTTP 200)
+---------- Test #1  13:02:35 ----------
+  Server GPA before : 7.20 / 10   2.80 / 4   Khá
+  Added course      : IT003 Cấu trúc dữ liệu và giải thuật, 4 credits, score 9.5
+  Server GPA after  : 7.58 / 10   3.00 / 4   Khá
+  Press F5 in the browser and compare
+------------------------------------------
 ```
 
+**🖥 Làm:** Chuyển sang trình duyệt, nhấn **F5**.
+
+**👀 Chỉ ra:** bảng có thêm môn **IT003**, thẻ GPA hiện **7,58** và **3,00**, khớp đúng số máy chủ vừa in.
+
 **🗣 Nói:**
-> "Đây là trạng thái hiện tại, cùng 5 môn mẫu. Giao diện và máy chủ đều tính GPA 7,2, xếp loại Khá. Em gửi thẳng một môn 5 tín chỉ lên API thì máy chủ nhận, vì quy định hiện tại cho phép từ 1 đến 6."
+> "Máy chủ tính GPA 7,58, hệ 4 là 3,00. Giao diện tự tính trong trình duyệt cũng ra đúng 7,58 và 3,00, vì hai bên chạy chung một hàm `GpaCalculator`."
 
 ---
 
-## 5. Sửa trên Shared (~1 phút)
+## 5. Sửa trên Shared · 45 giây
 
 **🗣 Nói:**
-> "Giả sử phòng đào tạo ban hành hai quy định mới. Một: mỗi môn tối đa 4 tín chỉ. Hai: môn chưa đạt không được tính vào GPA.
-> Với web thông thường, việc này phải sửa cả Frontend lẫn Backend. Ở đây em chỉ mở project Shared."
+> "Giả sử phòng đào tạo ban hành quy định mới: môn chưa đạt không được tính vào GPA.
+> Với web thông thường, việc này phải sửa công thức ở cả Frontend lẫn Backend. Ở đây em chỉ mở project Shared."
 
 **🖥 Làm:**
 
-1. `Course.cs`, dòng 20. Sửa
-   ```csharp
-   [Range(1, 6, ErrorMessage = "Số tín chỉ phải từ 1 đến 6")]
-   ```
-   thành
-   ```csharp
-   [Range(1, 4, ErrorMessage = "Mỗi môn tối đa 4 tín chỉ")]
-   ```
-2. `AcademicRules.cs`, dòng 7. Đổi `true` thành `false`:
+1. `AcademicRules.cs`, dòng 7: đổi `true` thành `false`.
    ```csharp
    public const bool COUNT_FAILED_COURSES_IN_GPA = false;
    ```
-3. Lưu cả hai file (Ctrl + S).
-4. Chuyển sang terminal, bấm **1**. Script tự tắt app, build lại và chạy lại.
+2. Lưu file bằng Ctrl + S.
+3. Chuyển sang terminal, bấm **1**. Script tự tắt app, build lại và chạy lại.
 
-**🗣 Nói trong lúc chờ build (~15 giây):**
-> "Em vừa sửa đúng hai dòng, trong một project, bằng một ngôn ngữ. Em không mở file nào trong Client hay Server. Bây giờ build lại để cả hai bên nhận bản Shared mới.
+**🗣 Nói trong lúc chờ build khoảng 15 giây:**
+> "Em vừa sửa đúng một dòng, trong một project, bằng một ngôn ngữ. Em không mở file nào trong Client hay Server. Bây giờ build lại để cả hai bên nhận bản Shared mới.
 > Dữ liệu demo lưu trong bộ nhớ nên sau khi khởi động lại, app quay về đúng 5 môn mẫu như lúc nãy."
 
 ---
 
-## 6. Chứng minh cả hai bên cùng đổi (~1 phút 30 giây)
+## 6. Chứng minh cả hai bên cùng đổi · 1 phút 30 giây
 
-Làm lại đúng các bước ở mục 4, cùng 5 môn mẫu, rồi so sánh.
+Làm lại đúng các bước ở mục 4 rồi so sánh.
 
-### 6.1 Frontend (trình duyệt)
+### 6.1 Frontend
 
 **🖥 Làm:** Khi terminal báo `App is running`, chuyển sang trình duyệt, nhấn **F5**.
 
 **👀 Chỉ ra:**
 - Thẻ GPA đổi từ **7,20 · Khá** thành **8,00 · Giỏi**. GPA hệ 4 đổi từ **2,80** thành **3,50**.
-- Môn **IT004** (4.0 điểm) có thêm nhãn **"Không tính GPA"**.
-
-**🖥 Làm:** Ở form, gõ `5` vào ô **Số tín chỉ**. Không bấm Lưu.
-
-**👀 Chỉ ra:** báo lỗi ngay **"Mỗi môn tối đa 4 tín chỉ"**.
+- Môn **IT004** 4.0 điểm có thêm nhãn **"Không tính GPA"**.
 
 **🗣 Nói:**
-> "Giao diện đã áp dụng quy định mới. Lỗi hiện ra khi em chưa bấm Lưu, tức là chưa gửi gì lên máy chủ. Phần kiểm tra này chạy trong trình duyệt, bằng chính dòng code em vừa sửa trong Shared."
+> "Cùng 5 môn mẫu, giao diện giờ không tính môn IT004 chưa đạt nữa, nên GPA lên 8,00, xếp loại Giỏi."
 
-### 6.2 Backend (terminal)
+### 6.2 Backend
 
 **🗣 Nói:**
-> "Giờ em bỏ qua giao diện, hỏi thẳng máy chủ bằng đúng thao tác lúc nãy."
+> "Giờ em gửi lại đúng môn IT003 lên API như lúc nãy."
 
 **🖥 Làm:** Chuyển sang terminal, bấm **2**.
 
-**👀 Chỉ ra:** kết quả mới nằm ngay dưới kết quả lúc nãy (`Server check #1` ở trên, `Server check #2` ở dưới):
+**👀 Chỉ ra:** kết quả mới nằm ngay dưới kết quả lúc nãy:
 ```
----------- Server check #2 ----------
-  GPA computed by server : 8 / 10, 3.5 / 4, Giỏi
-  Credits counted in GPA : 16 (5 courses)
-  Send 5-credit course   : SE999, 5 credits, score 9.5 (straight to the API, no web UI)
-  Server response        : REJECTED (HTTP 400)
-                           Credits: Mỗi môn tối đa 4 tín chỉ
+---------- Test #1  13:02:42 ----------
+  Server GPA before : 8.00 / 10   3.50 / 4   Giỏi
+  Added course      : IT003 Cấu trúc dữ liệu và giải thuật, 4 credits, score 9.5
+  Server GPA after  : 8.30 / 10   3.60 / 4   Giỏi
+  Press F5 in the browser and compare
+------------------------------------------
 ```
-Máy chủ **từ chối** môn 5 tín chỉ, với đúng câu chữ trong `Course.cs`.
+Sau khi bấm **1**, script chạy lại từ đầu nên số thứ tự lại là `Test #1`.
 
-**🗣 Nói:**
-> "Lần kiểm tra số 1 trước khi sửa: GPA 7,2, Khá, máy chủ nhận môn 5 tín chỉ. Lần số 2 sau khi sửa: GPA 8, Giỏi, máy chủ từ chối với đúng câu em vừa viết trong Shared."
+**🖥 Làm:** Chuyển sang trình duyệt, nhấn **F5**.
 
-### 6.3 Bảng so sánh (nói kèm, có thể chiếu)
+**👀 Chỉ ra:** bảng có thêm **IT003**, thẻ GPA hiện **8,30** và **3,60**, khớp đúng số máy chủ.
+
+### 6.3 Bảng so sánh
 
 | Kiểm tra | Ở đâu | Trước khi sửa | Sau khi sửa |
 |---|---|---|---|
-| GPA của 5 môn mẫu | Frontend (thẻ GPA) | 7,20 · Khá | **8,00 · Giỏi** |
-| GPA của 5 môn mẫu | Backend (phím 2) | 7.2, Khá | **8, Giỏi** |
-| Môn 5 tín chỉ | Frontend (gõ vào form) | Không báo lỗi | **"Mỗi môn tối đa 4 tín chỉ"** |
-| Môn 5 tín chỉ | Backend (phím 2) | `ACCEPTED (HTTP 200)` | **`REJECTED (HTTP 400)`, "Mỗi môn tối đa 4 tín chỉ"** |
+| GPA 5 môn mẫu | Frontend, thẻ GPA | 7,20 · 2,80 · Khá | **8,00 · 3,50 · Giỏi** |
+| GPA 5 môn mẫu | Backend, phím 2 | 7.20 · 2.80 · Khá | **8.00 · 3.50 · Giỏi** |
+| GPA sau khi thêm IT003 | Frontend, thẻ GPA | 7,58 · 3,00 | **8,30 · 3,60** |
+| GPA sau khi thêm IT003 | Backend, phím 2 | 7.58 · 3.00 | **8.30 · 3.60** |
 
 **🗣 Nói:**
-> "Cả 4 ô đều đổi. Giao diện và máy chủ cùng ra GPA 8, cùng xếp loại Giỏi, cùng chặn môn 5 tín chỉ với đúng một câu thông báo. Trong khi đó em chỉ sửa hai dòng trong project Shared.
-> Kiểm tra ở giao diện giúp người dùng thấy lỗi ngay. Kiểm tra ở máy chủ là lớp bảo vệ thật, kể cả khi có người bỏ qua giao diện như em vừa làm. Hai lớp này không bao giờ lệch nhau, vì chúng dùng chung một dòng code."
+> "Cả 4 dòng đều đổi, và lúc nào giao diện cũng khớp với máy chủ đến từng chữ số. Trong khi đó em chỉ sửa một dòng trong project Shared.
+> Với web thông thường, nếu chỉ sửa công thức ở Backend mà quên Frontend, giao diện sẽ vẫn hiện 7,58 trong khi máy chủ tính 8,30. Ở đây điều đó không thể xảy ra, vì hai bên dùng chung một dòng code."
 
 ---
 
-## 7. Tổng kết (~30 giây)
+## 7. Tổng kết · 30 giây
 
 **🖥 Làm:** Chiếu slide hình `hinh-minh-hoa/03-mot-quy-dinh-hai-cach.png`.
 
@@ -282,80 +263,77 @@ Máy chủ **từ chối** môn 5 tín chỉ, với đúng câu chữ trong `Cou
 > "Tóm lại, demo vừa rồi cho thấy ba điều.
 > Một: Frontend viết hoàn toàn bằng C#, chạy trong trình duyệt nhờ WebAssembly.
 > Hai: quy định nhập liệu và công thức GPA chỉ viết một lần, trong project Shared.
-> Ba: khi quy định thay đổi, chỉ sửa Shared là cả giao diện lẫn máy chủ cùng đổi, cùng một kết quả, cùng một thông báo lỗi."
+> Ba: khi quy định thay đổi, chỉ sửa Shared là cả giao diện lẫn máy chủ cùng đổi, cùng một kết quả."
 
 ---
 
-## 8. Ưu điểm so với web thông thường (~1 phút)
+## 8. Ưu điểm so với web thông thường · 1 phút
 
-"Web thông thường" ở đây là Frontend viết bằng JavaScript/TypeScript (React, Angular, Vue), Backend viết bằng ngôn ngữ khác (ví dụ C#).
+Web thông thường ở đây là Frontend viết bằng JavaScript hoặc TypeScript như React, Angular, Vue, còn Backend viết bằng ngôn ngữ khác như C#.
 
 **🗣 Nói:**
 > "So với cách làm web thông thường, Blazor WebAssembly có những ưu điểm sau."
 
-| Tiêu chí | Web thông thường (React + ASP.NET) | Blazor WebAssembly + ASP.NET |
+| Tiêu chí | React + ASP.NET | Blazor WebAssembly + ASP.NET |
 |---|---|---|
-| Ngôn ngữ | Hai ngôn ngữ: TypeScript ở Frontend, C# ở Backend | **Một ngôn ngữ C#** cho cả hai |
+| Ngôn ngữ | TypeScript ở Frontend, C# ở Backend | **Một ngôn ngữ C#** cho cả hai |
 | Quy định nhập liệu | Viết hai lần, mỗi bên một bản, dễ lệch nhau | **Viết một lần** trong Shared, hai bên dùng chung |
-| Logic nghiệp vụ (công thức GPA) | Muốn tính ở trình duyệt thì phải viết lại bằng TypeScript | **Dùng lại nguyên hàm C#** |
-| Kiểu dữ liệu giữa hai bên | Phải giữ đồng bộ bằng tay hoặc dùng công cụ sinh code | Cùng một class. Đổi tên thuộc tính thì **build báo lỗi ở cả hai bên** |
+| Logic nghiệp vụ như công thức GPA | Muốn tính ở trình duyệt thì phải viết lại bằng TypeScript | **Dùng lại nguyên hàm C#** |
+| Kiểu dữ liệu giữa hai bên | Giữ đồng bộ bằng tay hoặc dùng công cụ sinh code | Cùng một class. Đổi tên thuộc tính thì **build báo lỗi ở cả hai bên** |
 | Khi quy định thay đổi | Sửa 2 nơi, 2 ngôn ngữ, quên một nơi là lỗi | **Sửa 1 nơi**, như vừa demo |
-| Thư viện | Hai hệ sinh thái (npm và NuGet) | Dùng được thư viện .NET ở cả Frontend |
+| Thư viện | Hai hệ sinh thái npm và NuGet | Dùng được thư viện .NET ở cả Frontend |
 | Kỹ năng nhóm | Cần người biết cả JavaScript lẫn C# | Lập trình viên .NET làm được cả Frontend |
 
 **🗣 Nói:**
 > "Ưu điểm lớn nhất chính là điều vừa demo: một ngôn ngữ, một chỗ viết quy định, nên Frontend và Backend luôn đồng bộ. Ngoài ra nhóm phát triển chỉ cần biết C#, dùng chung thư viện .NET, và trình biên dịch phát hiện ngay khi hai bên không khớp."
 
-### Hạn chế (để trả lời nếu bị hỏi, không cần nói chủ động)
+### Hạn chế, để trả lời nếu bị hỏi
 
-- **Lần tải đầu nặng hơn:** trình duyệt phải tải .NET runtime và các DLL (vài MB). Các lần sau được cache nên nhanh.
+- **Lần tải đầu nặng hơn:** trình duyệt phải tải .NET runtime và các DLL, khoảng vài MB. Các lần sau được cache nên nhanh.
 - **SEO:** trang được dựng bằng mã chạy trong trình duyệt nên công cụ tìm kiếm khó đọc, trừ khi bật prerender phía máy chủ.
-- **Hệ sinh thái giao diện** (thư viện component, tài liệu, cộng đồng) nhỏ hơn React.
-- **Mã Frontend vẫn tải về máy người dùng** nên không được đặt bí mật (khoá API, mật khẩu) ở Client. Backend vẫn phải kiểm tra lại, như phần chứng minh ở mục 6.2.
+- **Hệ sinh thái giao diện** như thư viện component, tài liệu, cộng đồng nhỏ hơn React.
+- **Mã Frontend vẫn tải về máy người dùng** nên không được đặt khoá API hay mật khẩu ở Client. Backend vẫn phải kiểm tra lại dữ liệu.
 
 ---
 
 ## 9. Sau demo
 
-Trả hai dòng code về như cũ để lần sau demo lại từ đầu:
+Trả dòng code về như cũ để lần sau demo lại từ đầu:
 
 ```csharp
-// Course.cs
-[Range(1, 6, ErrorMessage = "Số tín chỉ phải từ 1 đến 6")]
-
-// AcademicRules.cs
 public const bool COUNT_FAILED_COURSES_IN_GPA = true;
 ```
 
-Sau đó ở terminal bấm **1** để chạy lại với quy định gốc, hoặc bấm **Q** để thoát và tắt app.
+Sau đó ở terminal bấm **1** để chạy lại với quy định gốc, hoặc bấm **Q** để tắt app và thoát.
 
 ---
 
 ## 10. Số liệu để đối chiếu khi tập
 
-| Thời điểm | GPA hệ 10 | GPA hệ 4 | Xếp loại | Tín chỉ tính GPA |
-|---|---|---|---|---|
-| Dữ liệu mẫu (5 môn) | 7.20 | 2.80 | Khá | 20 |
-| Sau khi thêm SE347 (9.5 điểm, 4 TC) | 7.58 | 3.00 | Khá | 24 |
-| Sau khi đổi quy định (khởi động lại, 5 môn mẫu) | 8.00 | 3.50 | Giỏi | 16 |
+| Thời điểm | GPA hệ 10 | GPA hệ 4 | Xếp loại |
+|---|---|---|---|
+| Quy định gốc, 5 môn mẫu | 7.20 | 2.80 | Khá |
+| Quy định gốc, thêm SE347 hoặc IT003 9.5 điểm 4 tín chỉ | 7.58 | 3.00 | Khá |
+| Quy định mới, 5 môn mẫu | 8.00 | 3.50 | Giỏi |
+| Quy định mới, thêm IT003 | 8.30 | 3.60 | Giỏi |
 
-Trình duyệt tiếng Việt hiển thị số thập phân bằng dấu phẩy (7,20). Terminal dùng dấu chấm (7.2).
+Trình duyệt tiếng Việt hiển thị số thập phân bằng dấu phẩy: 7,20. Terminal dùng dấu chấm: 7.20.
 
 ---
 
 ## 11. Câu hỏi có thể gặp
 
-**"React cũng sinh được kiểu TypeScript tự động từ API (NSwag, OpenAPI), sao phải đổi sang Blazor?"**
-> Công cụ đó đồng bộ được kiểu dữ liệu, nhưng quy định kiểm tra (ví dụ tối đa 4 tín chỉ) và logic nghiệp vụ (công thức GPA) vẫn phải viết lại bằng TypeScript. Blazor dùng chung được cả hai vì cùng là C#.
+**"React cũng sinh được kiểu TypeScript tự động từ API bằng NSwag hay OpenAPI, sao phải đổi sang Blazor?"**
+> Công cụ đó đồng bộ được kiểu dữ liệu, nhưng quy định kiểm tra và logic nghiệp vụ như công thức GPA vẫn phải viết lại bằng TypeScript. Blazor dùng chung được cả hai vì cùng là C#.
 
 **"Đã kiểm tra ở Frontend rồi, sao Backend còn kiểm tra lại?"**
-> Mã Frontend tải về máy người dùng nên có thể bị bỏ qua, như phím 2 của `demo.ps1` vừa làm. Kiểm tra ở Frontend để người dùng thấy lỗi sớm, kiểm tra ở Backend để bảo vệ dữ liệu. Với Blazor, hai lần kiểm tra này dùng chung một quy định.
+> Mã Frontend tải về máy người dùng nên có thể bị bỏ qua, ví dụ gửi thẳng request lên API như phím 2 vừa làm. Kiểm tra ở Frontend để người dùng thấy lỗi sớm, kiểm tra ở Backend để bảo vệ dữ liệu. Với Blazor, hai lần kiểm tra này dùng chung một quy định.
 
-**"Làm sao biết phần kiểm tra ở Frontend thật sự chạy trong trình duyệt?"**
-> Lỗi "Mỗi môn tối đa 4 tín chỉ" hiện ra khi chưa bấm Lưu, tức là chưa có request nào gửi lên máy chủ. GPA xem trước cũng đổi ngay khi gõ điểm.
+**"Làm sao biết GPA trên giao diện do trình duyệt tự tính, không phải lấy từ máy chủ?"**
+> Khi gõ điểm vào form, khung "GPA nếu thêm môn này" đổi ngay dù chưa bấm Lưu, tức là chưa gửi gì lên máy chủ.
 
 **"Có quy định nào chỉ đặt được ở Backend không?"**
-> Có. Ví dụ "không được thêm trùng môn trong cùng học kỳ" cần dữ liệu đã lưu, nên nằm ở `CoursesController`. Thêm `SE310` vào `HK1 2025-2026` lần nữa sẽ thấy máy chủ báo trùng (409).
+> Có. Ví dụ không được thêm trùng môn trong cùng học kỳ, vì cần dữ liệu đã lưu, nên nằm ở `CoursesController`. Thêm `SE310` vào `HK1 2025-2026` lần nữa sẽ thấy máy chủ báo trùng.
 
 **"Sao lúc sửa code phải chạy lại app?"**
-> Thay đổi attribute và hằng số không áp dụng được bằng Hot Reload, nên cần build lại. Khi triển khai thật, đó chỉ là một lần build và deploy như bình thường.
+> Thay đổi hằng số không áp dụng được bằng Hot Reload, nên cần build lại. Khi triển khai thật, đó chỉ là một lần build và deploy như bình thường.
